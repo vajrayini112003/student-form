@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Records</title>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <style>
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px;
+    }
+    table {
+      margin-top: 10px;
+      width: 50%;
+    }
+  </style>
+</head>
+<body>
+  <h2>Student Records</h2>
+  <form id="studentForm">
+    Name: <input type="text" id="name" required />
+    Age: <input type="number" id="age" min="1" max="100" required />
+    Grade: <input type="text" id="grade" maxlength="2" required />
+    <button type="submit">Add Student</button>
+  </form>
+
+  <table id="studentTable">
+    <thead>
+      <tr>
+        <th>Name</th><th>Age</th><th>Grade</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button id="exportBtn">Export to Excel</button>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const tbody = document.querySelector('#studentTable tbody');
+    const exportBtn = document.getElementById('exportBtn');
+    let studentCount = 0;
+    const maxStudents = 10;
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      if (studentCount >= maxStudents) {
+        alert('Maximum 10 students allowed');
+        return;
+      }
+      const name = document.getElementById('name').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const grade = document.getElementById('grade').value.trim();
+
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${name}</td><td>${age}</td><td>${grade}</td>`;
+      tbody.appendChild(row);
+
+      studentCount++;
+
+      form.reset();
+    });
+
+    exportBtn.addEventListener('click', function() {
+      if (studentCount === 0) {
+        alert('Add some student records first!');
+        return;
+      }
+
+      // Prepare worksheet data
+      const data = [['Name', 'Age', 'Grade']];
+      tbody.querySelectorAll('tr').forEach(row => {
+        const rowData = [];
+        row.querySelectorAll('td').forEach(td => rowData.push(td.textContent));
+        data.push(rowData);
+      });
+
+      // Create worksheet and workbook
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Students');
+
+      // Export to Excel file
+      XLSX.writeFile(wb, 'StudentRecords.xlsx');
+    });
+  </script>
+</body>
+</html>
